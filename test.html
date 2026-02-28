@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background-color: #f5f5f5;
+            min-height: 100vh;
+        }
+        .header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        .dashboard {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .task-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .task-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border-left: 4px solid #3498db;
+        }
+        .task-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+        .task-card h3 {
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        .task-card p {
+            color: #7f8c8d;
+            font-size: 14px;
+        }
+        .task-type-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+        .type-refactor { background-color: #e8f5e9; color: #2e7d32; }
+        .type-create { background-color: #e3f2fd; color: #1565c0; }
+        .type-zero-one { background-color: #fff3e0; color: #ef6c00; }
+        
+        /* Task Detail Page Styles */
+        .task-detail {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            display: none;
+        }
+        .task-detail-header {
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .task-detail-title {
+            font-size: 24px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        .task-type-display {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 20px;
+        }
+        .task-type-display strong {
+            color: #2c3e50;
+        }
+        .task-description {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .claim-button {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        .claim-button:hover {
+            background-color: #219a52;
+        }
+        .claim-button:disabled {
+            background-color: #95a5a6;
+            cursor: not-allowed;
+        }
+        .back-button {
+            background-color: #95a5a6;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 20px;
+        }
+        .back-button:hover {
+            background-color: #7f8c8d;
+        }
+        .success-message {
+            display: none;
+            background-color: #d4edda;
+            color: #155724;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <!-- Dashboard View -->
+    <div id="dashboard-view">
+        <div class="header">
+            <h1>📋 Task Dashboard</h1>
+            <p>Select a task to view details and claim</p>
+        </div>
+        <div class="dashboard">
+            <div class="task-grid" id="task-grid">
+                <!-- Task Card 1: Refactor Code -->
+                <div class="task-card" data-task-id="1" onclick="showTaskDetail(1)">
+                    <h3>Optimize Database Queries</h3>
+                    <p>Improve performance of slow database queries in the user module.</p>
+                    <span class="task-type-badge type-refactor">Refactor Code</span>
+                </div>
+                
+                <!-- Task Card 2: Create Code -->
+                <div class="task-card" data-task-id="2" onclick="showTaskDetail(2)">
+                    <h3>Build User Authentication</h3>
+                    <p>Implement OAuth2 authentication system for the application.</p>
+                    <span class="task-type-badge type-create">Create Code</span>
+                </div>
+                
+                <!-- Task Card 4: Refactor Code -->
+                <div class="task-card" data-task-id="4" onclick="showTaskDetail(4)">
+                    <h3>Refactor API Endpoints</h3>
+                    <p>Clean up and reorganize REST API endpoints structure.</p>
+                    <span class="task-type-badge type-refactor">Refactor Code</span>
+                </div>
+                
+                <!-- Task Card 5: Create Code -->
+                <div class="task-card" data-task-id="5" onclick="showTaskDetail(5)">
+                    <h3>Dashboard Analytics</h3>
+                    <p>Create analytics dashboard with charts and metrics.</p>
+                    <span class="task-type-badge type-create">Create Code</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Task Detail View -->
+    <div id="task-detail-view" class="task-detail">
+        <div class="header">
+            <h1>📋 Task Details</h1>
+        </div>
+        <button class="back-button" onclick="showDashboard()">← Back to Dashboard</button>
+        
+        <div class="task-detail-header">
+            <h2 class="task-detail-title" id="detail-title">Task Title</h2>
+            <div class="task-type-display">
+                <strong>Task Type:</strong> <span id="task-type-element">Task Type</span>
+            </div>
+            <button class="claim-button" id="claim-button" onclick="claimTask()">Claim Task</button>
+            <div class="success-message" id="success-message">
+                ✓ Task successfully claimed!
+            </div>
+        </div>
+        
+        <div class="task-description">
+            <h3>Description</h3>
+            <p id="detail-description">Task description goes here.</p>
+        </div>
+    </div>
+
+    <script>
+        // Task data
+        const tasks = {
+            1: {
+                title: "Optimize Database Queries",
+                type: "Refactor Code",
+                description: "Improve performance of slow database queries in the user module. This involves analyzing query execution plans, adding appropriate indexes, and rewriting inefficient queries. Expected performance improvement: 50% reduction in query time."
+            },
+            2: {
+                title: "Build User Authentication",
+                type: "Create Code",
+                description: "Implement OAuth2 authentication system for the application. This includes setting up passport.js, configuring Google and GitHub OAuth providers, and implementing session management. Security best practices must be followed."
+            },
+            4: {
+                title: "Refactor API Endpoints",
+                type: "Refactor Code",
+                description: "Clean up and reorganize REST API endpoints structure. Consolidate duplicate endpoints, implement consistent error handling, and add proper input validation. Maintain backward compatibility during the transition."
+            },
+            5: {
+                title: "Dashboard Analytics",
+                type: "Create Code",
+                description: "Create analytics dashboard with charts and metrics. Build visualization components using Chart.js, implement data aggregation services, and create real-time update functionality using WebSockets."
+            }
+        };
+
+        let currentTaskId = null;
+
+        function showTaskDetail(taskId) {
+            currentTaskId = taskId;
+            const task = tasks[taskId];
+            
+            document.getElementById('detail-title').textContent = task.title;
+            document.getElementById('task-type-element').textContent = task.type;
+            document.getElementById('detail-description').textContent = task.description;
+            
+            // Reset claim button state
+            document.getElementById('claim-button').disabled = false;
+            document.getElementById('claim-button').textContent = 'Claim Task';
+            document.getElementById('success-message').style.display = 'none';
+            
+            // Switch views
+            document.getElementById('dashboard-view').style.display = 'none';
+            document.getElementById('task-detail-view').style.display = 'block';
+        }
+
+        function showDashboard() {
+            document.getElementById('task-detail-view').style.display = 'none';
+            document.getElementById('dashboard-view').style.display = 'block';
+            currentTaskId = null;
+        }
+
+        function claimTask() {
+            const claimButton = document.getElementById('claim-button');
+            claimButton.disabled = true;
+            claimButton.textContent = 'Claiming...';
+            
+            // Simulate claim process
+            setTimeout(() => {
+                document.getElementById('success-message').style.display = 'block';
+                claimButton.textContent = 'Claimed ✓';
+            }, 500);
+        }
+    </script>
+</body>
+</html>
